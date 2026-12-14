@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -10,24 +11,40 @@
 int getInt(const char* message);
 
 /**
- * @brief Проверяет, что количество членов последовательности является положительным
- * @param n Количество первых членов последовательности
+ * @brief Считывает с клавиатуры значение с плавающей точкой
+ * @param message Сообщение для пользователя
+ * @return Считанное значение
+ */
+double getValue(const char* message);
+
+/**
+ * @brief Проверяет, что количество элементов является положительным
+ * @param n Количество элементов ряда
  */
 void checkPositive(const int n);
 
 /**
- * @brief Вычисляет сумму первых n членов последовательности
- * @param n Количество первых членов последовательности
- * @return Рассчитанная сумма
+ * @brief Вычисляет значение заданной функции
+ * @param x Аргумент функции
+ * @return Рассчитанное значение
  */
-double sumN(const int n);
+double function(const double x);
 
 /**
- * @brief Вычисляет рекуррентный коэффициент для перехода к следующему члену последовательности
- * @param k Номер текущего члена последовательности
+ * @brief Вычисляет сумму n элементов ряда
+ * @param n Количество элементов ряда
+ * @param x Аргумент функции
+ * @return Рассчитанная сумма
+ */
+double sumN(const int n, const double x);
+
+/**
+ * @brief Вычисляет коэффициент для следующего элемента ряда
+ * @param i Номер текущего элемента
+ * @param x Аргумент функции
  * @return Рассчитанный коэффициент
  */
-double getCoef(const int k);
+double getCoef(const int i, const double x);
 
 /**
  * @brief Точка входа в программу
@@ -35,10 +52,21 @@ double getCoef(const int k);
  */
 int main()
 {
+    const double a = 0.1;
+    const double b = 1.0;
+    const double h = 0.1;
+
     int n = getInt("Enter n: ");
     checkPositive(n);
 
-    printf("Summ of %d elements is: %lf\n", n, sumN(n));
+    printf("%12s %18s %18s\n", "Argument", "Function", "Sum");
+
+    for (int i = 0; i <= 9; i++)
+    {
+        double x = a + i * h;
+
+        printf("%12.6lf %18.10lf %18.10lf\n", x, function(x), sumN(n, x));
+    }
 
     return 0;
 }
@@ -54,7 +82,25 @@ int getInt(const char* message)
 
     if (scanf("%d", &value) != 1)
     {
-        printf("Input error");
+        printf("Input error\n");
+        exit(1);
+    }
+
+    return value;
+}
+
+double getValue(const char* message)
+{
+    if (message != NULL)
+    {
+        printf("%s\n", message);
+    }
+
+    double value = 0;
+
+    if (scanf("%lf", &value) != 1)
+    {
+        printf("Input error\n");
         exit(1);
     }
 
@@ -70,21 +116,26 @@ void checkPositive(const int n)
     }
 }
 
-double getCoef(const int k)
+double function(const double x)
 {
-    return -pow(k + 2.0, 3) / pow(k + 1.0, 4);
+    return 2 * (cos(x) * cos(x) - 1);
 }
 
-double sumN(const int n)
+double sumN(const int n, const double x)
 {
-    double a = -8.0;
+    double a = -2 * x * x;
     double result = 0;
 
-    for (int k = 1; k <= n; k++)
+    for (int i = 1; i <= n; i++)
     {
         result += a;
-        a *= getCoef(k);
+        a *= getCoef(i, x);
     }
 
     return result;
+}
+
+double getCoef(const int i, const double x)
+{
+    return -4 * x * x / ((2 * i + 1) * (2 * i + 2));
 }
