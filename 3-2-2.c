@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
-#include <float.h>
 
 /**
  * @brief Считывает с клавиатуры значение с плавающей точкой
@@ -18,27 +17,18 @@ double getValue(const char* message);
 void checkEpsilon(const double e);
 
 /**
- * @brief Вычисляет значение заданной функции
- * @param x Аргумент функции
- * @return Рассчитанное значение
- */
-double function(const double x);
-
-/**
- * @brief Вычисляет сумму ряда с заданной точностью
- * @param x Аргумент функции
+ * @brief Вычисляет сумму последовательности с заданной точностью
  * @param e Заданная точность
  * @return Рассчитанная сумма
  */
-double sumE(const double x, const double e);
+double sumE(const double e);
 
 /**
- * @brief Вычисляет коэффициент для следующего элемента ряда
+ * @brief Вычисляет коэффициент для следующего элемента последовательности
  * @param i Номер текущего элемента
- * @param x Аргумент функции
  * @return Рассчитанный коэффициент
  */
-double getCoef(const int i, const double x);
+double getCoef(const int i);
 
 /**
  * @brief Точка входа в программу
@@ -46,21 +36,10 @@ double getCoef(const int i, const double x);
  */
 int main()
 {
-    const double a = 0.1;
-    const double b = 1.0;
-    const double h = 0.1;
-
     double e = getValue("Enter e: ");
     checkEpsilon(e);
 
-    printf("%12s %18s %18s\n", "Argument", "Function", "Sum");
-
-    for (int i = 0; i <= (int)((b - a) / h + 0.5); i++)
-    {
-        double x = a + i * h;
-
-        printf("%12.6lf %18.10lf %18.10lf\n", x, function(x), sumE(x, e));
-    }
+    printf("Summ of elements is: %.10lf\n", sumE(e));
 
     return 0;
 }
@@ -92,26 +71,21 @@ void checkEpsilon(const double e)
     }
 }
 
-double function(const double x)
+double sumE(const double e)
 {
-    return 2 * (cos(x) * cos(x) - 1);
-}
-
-double sumE(const double x, const double e)
-{
-    double a = -2 * x * x;
+    double a = -8.0;
     double result = 0;
 
-    for (int i = 1; fabs(a) >= e - DBL_EPSILON; i++)
+    for (int i = 1; fabs(a) >= e; i++)
     {
         result += a;
-        a *= getCoef(i, x);
+        a *= getCoef(i);
     }
 
     return result;
 }
 
-double getCoef(const int i, const double x)
+double getCoef(const int i)
 {
-    return -4 * x * x / ((2 * i + 1) * (2 * i + 2));
+    return -pow(i + 2, 3) / pow(i + 1, 4);
 }
