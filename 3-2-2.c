@@ -1,3 +1,4 @@
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -11,24 +12,33 @@
 double getValue(const char* message);
 
 /**
- * @brief Проверяет, что заданное число e является положительным
- * @param e Пороговое значение модуля члена последовательности
+ * @brief Проверяет, что точность является положительным числом
+ * @param e Заданная точность
  */
 void checkEpsilon(const double e);
 
 /**
- * @brief Вычисляет сумму всех членов последовательности, по модулю не меньших заданного числа e
- * @param e Пороговое значение модуля члена последовательности
- * @return Рассчитанная сумма
+ * @brief Вычисляет значение заданной функции
+ * @param x Аргумент функции
+ * @return Рассчитанное значение
  */
-double sumE(const double e);
+double function(const double x);
 
 /**
- * @brief Вычисляет рекуррентный коэффициент для перехода к следующему члену последовательности
- * @param k Номер текущего члена последовательности
+ * @brief Вычисляет сумму ряда с заданной точностью
+ * @param x Аргумент функции
+ * @param e Заданная точность
+ * @return Рассчитанная сумма
+ */
+double sumE(const double x, const double e);
+
+/**
+ * @brief Вычисляет коэффициент для следующего элемента ряда
+ * @param i Номер текущего элемента
+ * @param x Аргумент функции
  * @return Рассчитанный коэффициент
  */
-double getCoef(const int k);
+double getCoef(const int i, const double x);
 
 /**
  * @brief Точка входа в программу
@@ -36,10 +46,21 @@ double getCoef(const int k);
  */
 int main()
 {
+    const double a = 0.1;
+    const double b = 1.0;
+    const double h = 0.1;
+
     double e = getValue("Enter e: ");
     checkEpsilon(e);
 
-    printf("Summ of elements >= %lf is: %lf\n", e, sumE(e));
+    printf("%12s %18s %18s\n", "Argument", "Function", "Sum");
+
+    for (int i = 0; i <= (int)((b - a) / h + 0.5); i++)
+    {
+        double x = a + i * h;
+
+        printf("%12.6lf %18.10lf %18.10lf\n", x, function(x), sumE(x, e));
+    }
 
     return 0;
 }
@@ -55,7 +76,7 @@ double getValue(const char* message)
 
     if (scanf("%lf", &value) != 1)
     {
-        printf("Input error");
+        printf("Input error\n");
         exit(1);
     }
 
@@ -64,28 +85,33 @@ double getValue(const char* message)
 
 void checkEpsilon(const double e)
 {
-    if (e <= 0)
+    if (e <= 0 || !isfinite(e))
     {
         printf("Error, e have to be positive\n");
         exit(1);
     }
 }
 
-double getCoef(const int k)
+double function(const double x)
 {
-    return -pow(k + 2.0, 3) / pow(k + 1.0, 4);
+    return 2 * (cos(x) * cos(x) - 1);
 }
 
-double sumE(const double e)
+double sumE(const double x, const double e)
 {
-    double a = -8.0;
+    double a = -2 * x * x;
     double result = 0;
 
-    for (int k = 1; fabs(a) >= e - DBL_EPSILON; k++)
+    for (int i = 1; fabs(a) >= e - DBL_EPSILON; i++)
     {
         result += a;
-        a *= getCoef(k);
+        a *= getCoef(i, x);
     }
 
     return result;
+}
+
+double getCoef(const int i, const double x)
+{
+    return -4 * x * x / ((2 * i + 1) * (2 * i + 2));
 }
